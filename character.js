@@ -10,6 +10,9 @@ export default class Character {
         this.width = width;
         this.height = height;
         this.speed = 5;
+        this.yVelocity = 0;
+        this.gravity = 0.5;
+        this.jumpForce = 12;
     }
 
     draw() {
@@ -17,15 +20,15 @@ export default class Character {
     }
 
     jump() {
-        this.yPos -= 100;
+    this.yVelocity = -this.jumpForce;
     }
 
     fall() {
-        this.yPos += 20;
+    this.yVelocity += this.gravity;
+    this.yPos += this.yVelocity;
     }
 
-    // Moved from platforms since we care more about the character and it's collision
-    // 5 set as arbitrary value, receiving objects since we'll input platforms
+    
     isColliding(object) {
         if (
             Math.abs(this.yPos + this.height - object.yPos) < 5 &&

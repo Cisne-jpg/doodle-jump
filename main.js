@@ -44,13 +44,17 @@ function draw() {
 
     gameCharacter.draw();
     testPlatform.draw();
+    gameCharacter.fall();
     } else {
         rect(50, 50, 50, 50);
     }
 }
 
 function keyPressed() {
-    gameCharacter.jump();
+    if (keyCode === 32 &&
+        currentGameState === gameState.active) {
+        gameCharacter.jump();
+    }
 }
 
 function mouseClicked(){
