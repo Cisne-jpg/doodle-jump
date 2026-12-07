@@ -42,9 +42,15 @@ function draw() {
         gameCharacter.moveRight();
     }
 
+    gameCharacter.fall();
+
+    if (gameCharacter.isColliding(testPlatform)) {
+        gameCharacter.yPos = testPlatform.yPos - gameCharacter.height;
+        gameCharacter.jump();
+    }
+
     gameCharacter.draw();
     testPlatform.draw();
-    gameCharacter.fall();
     } else {
         rect(50, 50, 50, 50);
     }
