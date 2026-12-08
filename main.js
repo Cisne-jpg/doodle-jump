@@ -4,6 +4,7 @@ import Button from "./button";
 
 function setup() {
     createCanvas(400, 600);
+    generatePlatforms();
 }
 
 // Define what states the game has
@@ -20,11 +21,24 @@ let currentGameState = gameState.intro;
 // Make a new character
 const gameCharacter = new Character(180, 400, 40, 40);
 
-// Make a test platform
-const testPlatform = new Platform(150, 500, 100, 15);
+const platforms = [];
 
 // Make an introductory button
 const startButton = new Button(100, 100, 200, 100);
+
+
+//Generates random platforms
+function generatePlatforms() {
+    platforms.push(new Platform(150, 500, 100, 15));
+
+    for (let i = 1; i <= 5; i++) {
+        const x = random(0, 300);
+        const y = 500 - i * 90;
+
+        platforms.push(new Platform(x, y, 100, 15));
+    }
+}
+
 
 function draw() {
     background("grey");
@@ -44,13 +58,19 @@ function draw() {
 
     gameCharacter.fall();
 
-    if (gameCharacter.isColliding(testPlatform)) {
-        gameCharacter.yPos = testPlatform.yPos - gameCharacter.height;
-        gameCharacter.jump();
+    for (const platform of platforms) {
+        if (gameCharacter.isColliding(platform)) {
+            gameCharacter.yPos = platform.yPos - gameCharacter.height;
+            gameCharacter.jump();
+            break;
+        }
+    }
+
+    for (const platform of platforms) {
+        platform.draw();
     }
 
     gameCharacter.draw();
-    testPlatform.draw();
     } else {
         rect(50, 50, 50, 50);
     }
