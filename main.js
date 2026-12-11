@@ -49,7 +49,10 @@ function scrollWorld() {
 //For removing platforms out of the scope
 function removePlatforms() {
     for (let i = platforms.length - 1; i >= 0; i--) {
-        if (platforms[i].yPos > height) {
+        if (
+            platforms[i].yPos > height ||
+            platforms[i].isBroken
+        ) {
             platforms.splice(i, 1);
         }
     }
@@ -68,7 +71,31 @@ function addPlatforms() {
 
         const y = highestPlatform.yPos - 90;
 
-        platforms.push(new Platform(x, y, 100, 15));
+        let type = getRandomPlatformType();
+
+        // Avoid making the next platform unreachable
+        if (type === "breaking") {
+            platforms.push(new Platform(x, y, 100, 15, "normal"));
+
+            const extraX = x < 150 ? 300 : 0;
+            platforms.push(
+                new Platform(extraX, y, 100, 15, "breaking")
+            );
+        } else {
+            platforms.push(new Platform(x, y, 100, 15, type));
+        }
+    }
+}
+
+function getRandomPlatformType() {
+    const chance = random(0, 100);
+
+    if (chance < 70) {
+        return "normal";
+    } else if (chance < 90) {
+        return "moving";
+    } else {
+        return "breaking";
     }
 }
 
@@ -92,10 +119,23 @@ function draw() {
     gameCharacter.fall();
 
     for (const platform of platforms) {
-        if (gameCharacter.isColliding(platform)) {
-            gameCharacter.yPos = platform.yPos - gameCharacter.height;
-            gameCharacter.jump();
-            break;
+        platform.move();
+    }
+
+    for (const platform of platforms) {
+        if (
+            !platform.isBroken &&
+            gameCharacter.isColliding(platform)
+        ) {
+            if (platform.type === "breaking") {
+                platform.breakPlatform();
+            } else {
+                gameCharacter.yPos =
+                    platform.yPos - gameCharacter.height;
+
+                gameCharacter.jump();
+                break;
+            }
         }
     }
 
