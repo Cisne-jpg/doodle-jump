@@ -4,7 +4,6 @@ import Button from "./button";
 
 function setup() {
     createCanvas(400, 600);
-    generatePlatforms();
 }
 
 // Define what states the game has
@@ -14,6 +13,14 @@ const gameState = {
     intro: "gameIntro",
     active: "gameActive",
 };
+
+function checkGameOver() {
+    if (gameCharacter.yPos > height) {
+        currentGameState = gameState.lose;
+    }
+}
+
+let score = 0;
 
 //  Track the current gamestate, intro by default
 let currentGameState = gameState.intro;
@@ -26,6 +33,8 @@ const platforms = [];
 // Make an introductory button
 const startButton = new Button(100, 100, 200, 100);
 
+
+const restartButton = new Button(100, 350, 200, 60);
 
 //Generates platforms
 function generatePlatforms() {
@@ -43,7 +52,30 @@ function scrollWorld() {
         for (const platform of platforms) {
             platform.yPos += offset;
         }
+        score += offset;
     }
+}
+
+function drawScore() {
+    fill("black");
+    textSize(20);
+    textAlign(LEFT, TOP);
+    text("Score: " + Math.floor(score), 10, 10);
+}
+
+function resetGame() {
+    score = 0;
+
+    gameCharacter.xPos = 180;
+    gameCharacter.yPos = 400;
+    gameCharacter.yVelocity = 0;
+    gameCharacter.previousY = 400;
+
+    platforms.length = 0;
+
+    generatePlatforms();
+
+    currentGameState = gameState.active;
 }
 
 //For removing platforms out of the scope
@@ -90,15 +122,32 @@ function addPlatforms() {
 function getRandomPlatformType() {
     const chance = random(0, 100);
 
-    if (chance < 70) {
+    if (chance < 40) {
         return "normal";
-    } else if (chance < 90) {
+    } else if (chance < 70) {
         return "moving";
     } else {
         return "breaking";
     }
 }
 
+function drawGameOver() {
+    fill("black");
+    textAlign(CENTER, CENTER);
+
+    textSize(40);
+    text("Game Over", width / 2, 180);
+
+    textSize(25);
+    text("Score: " + Math.floor(score), width / 2, 260);
+
+    fill("white");
+    restartButton.draw();
+
+    fill("black");
+    textSize(20);
+    text("Play Again", width / 2, 380);
+}
 
 function draw() {
     background("grey");
@@ -148,6 +197,10 @@ function draw() {
     }
 
     gameCharacter.draw();
+    drawScore();
+    checkGameOver();
+} else if (currentGameState === gameState.lose) {
+    drawGameOver();
 }
 }
 
@@ -158,9 +211,14 @@ function keyPressed() {
     }
 }
 
-function mouseClicked(){
-	if(currentGameState === gameState.intro &&
-		startButton.isHovered()){
-		currentGameState = gameState.active;
-	}
+function mouseClicked() {
+    if (currentGameState === gameState.intro) {
+        if (startButton.isHovered()) {
+            resetGame();
+        }
+    } else if (currentGameState === gameState.lose) {
+        if (restartButton.isHovered()) {
+            resetGame();
+        }
+    }
 }
