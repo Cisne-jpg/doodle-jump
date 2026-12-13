@@ -111,7 +111,7 @@ function removePlatforms() {
 
 //Generates new platforms
 function addPlatforms() {
-    while (platforms.length < 6) {
+    while (platforms[platforms.length - 1].yPos > -90) {
         const highestPlatform = platforms[platforms.length - 1];
 
         const x = constrain(
@@ -120,7 +120,7 @@ function addPlatforms() {
             width - 100
         );
 
-        const y = highestPlatform.yPos - 90;
+        const y = highestPlatform.yPos - 65;
 
         let type = getRandomPlatformType();
 
