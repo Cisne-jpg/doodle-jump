@@ -112,28 +112,47 @@ function removePlatforms() {
 //Generates new platforms
 function addPlatforms() {
     while (platforms[platforms.length - 1].yPos > -90) {
+
         const highestPlatform = platforms[platforms.length - 1];
 
-        const x = constrain(
-            highestPlatform.xPos + random(-120, 120),
-            0,
-            width - 100
-        );
+        let minX = highestPlatform.xPos - 120;
+        let maxX = highestPlatform.xPos + 120;
 
+        if (minX < 20) {
+            minX = 20;
+        }
+
+        if (maxX > 280) {
+            maxX = 280;
+        }
+
+        const x = random(minX, maxX);
         const y = highestPlatform.yPos - 65;
+        const type = getRandomPlatformType();
 
-        let type = getRandomPlatformType();
-
-        // Avoid making the next platform unreachable
         if (type === "breaking") {
-            platforms.push(new Platform(x, y, 100, 15, "normal"));
+            let extraX;
 
-            const extraX = x < 150 ? 300 : 0;
+            if (x < 150) {
+                extraX = random(180, 280);
+            } else {
+                extraX = random(20, 120);
+            }
+
+            const extraY = y + random(20, 45);
+
             platforms.push(
-                new Platform(extraX, y, 100, 15, "breaking")
+                new Platform(extraX, extraY, 100, 15, "breaking")
             );
+
+            platforms.push(
+                new Platform(x, y, 100, 15, "normal")
+            );
+
         } else {
-            platforms.push(new Platform(x, y, 100, 15, type));
+            platforms.push(
+                new Platform(x, y, 100, 15, type)
+            );
         }
     }
 }
@@ -223,12 +242,6 @@ function draw() {
 }
 }
 
-function keyPressed() {
-    if (keyCode === 32 &&
-        currentGameState === gameState.active) {
-        gameCharacter.jump();
-    }
-}
 
 function mouseClicked() {
     if (currentGameState === gameState.intro) {
