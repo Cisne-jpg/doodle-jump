@@ -31,10 +31,29 @@ const gameCharacter = new Character(180, 400, 40, 40);
 const platforms = [];
 
 // Make an introductory button
-const startButton = new Button(100, 100, 200, 100);
+const startButton = new Button(100, 350, 200, 60);
 
 
 const restartButton = new Button(100, 350, 200, 60);
+
+function drawIntro() {
+    fill("black");
+    textAlign(CENTER, CENTER);
+
+    textSize(40);
+    text("Doodle Jump", width / 2, 150);
+
+    textSize(18);
+    text("Use the arrow keys to move", width / 2, 230);
+    text("Jump as high as you can!", width / 2, 260);
+
+    fill("white");
+    startButton.draw();
+
+    fill("black");
+    textSize(22);
+    text("Play", width / 2, 380);
+}
 
 //Generates platforms
 function generatePlatforms() {
@@ -153,7 +172,7 @@ function draw() {
     background("grey");
 
     if (currentGameState === gameState.intro) {
-		startButton.draw();
+		drawIntro();
         
     } else if (currentGameState === gameState.active) {
 
